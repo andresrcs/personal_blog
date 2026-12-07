@@ -58,8 +58,8 @@ Para configurar una IP estática en Raspberry Pi OS, ejecuta estos comandos. Est
 
 ```{bash set_ip_rpiOS, eval=FALSE}
 # Configuración IP de muestra:
-sudo nmcli c mod 'Wired connection 1' ipv4.addresses 192.168.3.101/24 ipv4.method manual
-sudo nmcli con mod 'Wired connection 1' ipv4.gateway 192.168.3.1
+sudo nmcli c mod 'Wired connection 1' ipv4.addresses 192.168.1.101/24 ipv4.method manual
+sudo nmcli con mod 'Wired connection 1' ipv4.gateway 192.168.1.1
 sudo nmcli con mod 'Wired connection 1' ipv4.dns "192.168.3.1"
 sudo nmcli c down 'Wired connection 1' && sudo nmcli c up 'Wired connection 1'
 ```
@@ -76,12 +76,12 @@ network:
         eth0:
             dhcp4: false
             addresses:
-                - 192.168.3.101/24
+                - 192.168.1.101/24
             nameservers:
-                addresses: [8.8.8.8, 8.8.4.4, 192.168.3.1]
+                addresses: [8.8.8.8, 8.8.4.4, 192.168.1.1]
             routes:
                 - to: default
-                  via: 192.168.3.1
+                  via: 192.168.1.1
 ```
 
 Luego necesitamos establecer algunas configuraciones básicas con `raspi-config`. Ejecuta `sudo raspi-config` y realiza las siguientes tareas (en Ubuntu debes instalarlo primero con `sudo apt install raspi-config`):
@@ -128,15 +128,23 @@ Ahora tu Pi está lista, desconecta el teclado y el monitor, conecta la Raspberr
 
 En teoría, podrías instalar Ansible en la propia Raspberry Pi y ejecutar los playbooks directamente en ella con `connection: local` pero no sería práctico, es mejor ejecutar los playbooks desde una computadora que no sea tu Raspberry Pi.
 
+Antes de empezar, agrega tu usuario a la lista de "sudoers" para evitar que te pida tu contraseña para tareas que requieren nivel de super usuario. Utiliza este comando (asegurate de reemplazar <<usuario>> tu nombre de usuario real) `sudo nano /etc/sudoers.d/<<usuario>>` y agrega esta linea.
+
+```{bash ssh, eval=FALSE}
+<<usuario>> ALL=(ALL) NOPASSWD: ALL
+```
+
 Para instalar Ansible, si tienes un sistema basado en Unix (es decir, Linux, macOS) a tu disposición, tienes suerte, instalar Ansible es muy simple.
 
 ```{bash install_ansible, eval=FALSE}
 # Instala python3
 sudo apt install python3 # En macOS usa `brew install python3`
 # Instala pip3
-sudo apt install python3-pip 
-# Instala la versión 9.5.1 de Ansible con pip3 (Por reproducibilidad) 
-sudo pip3 install ansible==9.5.1 --break-system-packages
+sudo apt install python3-pip
+# Instala dependencias
+sudo apt install python3-jmespath python3-botocore python3-boto3
+# Instala la versión 15.3.0 de Ansible con pip3 (Por reproducibilidad) 
+python3 -m pip install --user ansible --break-system-packages
 ```
 
 Si estás en Windows, lamentablemente, no hay forma de ejecutar Ansible de forma nativa, tu mejor opción es habilitar WSL (Subsistema de Windows para Linux), instalar una distribución de Linux del Microsoft Store (recomiendo Ubuntu) y ejecutar los pasos anteriores en tu máquina virtual Linux.
@@ -180,7 +188,7 @@ Para configurar los playbooks, primero debes definir tu "inventario", esta es un
 
 ```{bash inventory, eval=FALSE}
 [raspberries] # Esto representa un grupo de Raspberries
-raspberry_01 ansible_host=192.168.3.101 # Este es el nombre de host y la IP de una Raspberry Pi individual
+raspberry_01 ansible_host=192.168.1.101 # Este es el nombre de host y la IP de una Raspberry Pi individual
 # Puedes agregar tantas Raspberries como necesites
 ```
 
@@ -242,9 +250,7 @@ postgresql_rules:
 postgresql_rules:
   - { contype: local, users: postgres, address: samehost, method: trust }
   - { contype: local, users: all, address: samehost, method: trust }
-  - { contype: hostssl, users: all, address: 0.0.0.0/0, method: scram-sha-256 }
   - { contype: host, users: all, address: 0.0.0.0/0, method: scram-sha-256 }
-  - { contype: hostssl, users: all, address: '::0/0', method: scram-sha-256 }
   - { contype: host, users: all, address: '::0/0', method: scram-sha-256 }
   - { contype: host, users: all, address: 127.0.0.1/32, method: scram-sha-256 }
   - { contype: host, users: all, address: '::1/128', method: scram-sha-256 }
@@ -259,10 +265,10 @@ r_version: '' # (e.g. '4.3.3') Actualmente, solo puede elegir la versión R si v
                    # instalado con rig o compilado (con 'use_r4pi' y 'use_rig' establecidos como false).
 
 # Versión de shiny-server a instalar
-shiny_server_version: 'v1.5.21.1012'
+shiny_server_version: 'v1.5.24.1047'
 
 # Versión del servidor rstudio-server a instalar
-rstudio_version: '2024.04.0-daily+651'
+rstudio_version: '2026.12.0+294'
 ```
 
 ## Ejecuta los Playbooks

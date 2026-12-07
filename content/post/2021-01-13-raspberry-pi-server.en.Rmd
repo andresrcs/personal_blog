@@ -127,6 +127,12 @@ Now your Pi is ready to go, disconnect the keyboard and monitor and plug the Pi 
 
 In theory, you could install Ansible on the Raspberry Pi itself and run the playbooks directly on it with `connection: local` but it wouldn't be practical, it is better to run the playbooks from a computer other than your Pi.
 
+Before you start, add your user to the "sudoers" list to avoid typing your password for tasks that require super user level. Use this command (make sure to replace <<user>> with your actuall user name) `sudo nano /etc/sudoers.d/<<user>>` and add this line.
+
+```{bash ssh, eval=FALSE}
+<<user>> ALL=(ALL) NOPASSWD: ALL
+```
+
 For installing Ansible, if you have a Unix based system (i.e. Linux, macOS) at your disposal, you are golden, installing Ansible is very simple:
 
 ```{bash install_ansible, eval=FALSE}
@@ -134,8 +140,10 @@ For installing Ansible, if you have a Unix based system (i.e. Linux, macOS) at y
 sudo apt install python3 # On macOS use `brew install python3`
 # Install pip3
 sudo apt install python3-pip 
-# Install Ansible version 9.5.1 (for reproducibility) with pip3 
-sudo pip3 install ansible==9.5.1 --break-system-packages
+# Install package dependencies
+sudo apt install python3-jmespath python3-botocore python3-boto3
+# Install Ansible version 15.1.0 (for reproducibility) with pip3 
+python3 -m pip install --user ansible --break-system-packages
 ```
 
 If you are on Windows, sadly, there is no way to run Ansible natively, your best bet is to enable WSL (Windows Subsystem for Linux), install a Linux distribution from the Microsoft Store (I recommend Ubuntu), and execute the previous steps in your Linux VM.
@@ -179,7 +187,7 @@ To configure the playbooks, you first need to define your "inventory", this is a
 
 ```{bash inventory, eval=FALSE}
 [raspberries] # This represents a group of Raspberries
-raspberry_01 ansible_host=192.168.18.101 # This is the hostname and IP for an individual Raspberry Pi
+raspberry_01 ansible_host=192.168.1.101 # This is the hostname and IP for an individual Raspberry Pi
 # You can add as many Raspberries as you need
 ```
 
@@ -239,9 +247,7 @@ postgres_password: 'very_secure_password'
 postgresql_rules:
   - { contype: local, users: postgres, address: samehost, method: trust }
   - { contype: local, users: all, address: samehost, method: trust }
-  - { contype: hostssl, users: all, address: 0.0.0.0/0, method: scram-sha-256 }
   - { contype: host, users: all, address: 0.0.0.0/0, method: scram-sha-256 }
-  - { contype: hostssl, users: all, address: '::0/0', method: scram-sha-256 }
   - { contype: host, users: all, address: '::0/0', method: scram-sha-256 }
   - { contype: host, users: all, address: 127.0.0.1/32, method: scram-sha-256 }
   - { contype: host, users: all, address: '::1/128', method: scram-sha-256 }
@@ -256,10 +262,10 @@ r_version: '' # (e.g. '4.3.3') Currently, you can only choose the R version if i
                    # installed with rig or compiled (with both 'use_r4pi' and 'use_rig' set as false).
 
 # Shiny-server version to install
-shiny_server_version: 'v1.5.21.1012'
+shiny_server_version: 'v1.5.24.1047'
 
 # RStudio version to install
-rstudio_version: '2024.04.0-daily+651'
+rstudio_version: '2026.12.0+294'
 
 ```
 
