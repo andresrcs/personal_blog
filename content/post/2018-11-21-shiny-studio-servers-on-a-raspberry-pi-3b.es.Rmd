@@ -88,10 +88,10 @@ sudo /sbin/swapon /var/swap.1
 sudo sh -c 'echo "/var/swap.1 swap swap defaults 0 0 " >> /etc/fstab'
 ```
 
-Para evitar el uso innecesario de la memoria swap y proteger tu tarjeta SD, abre este archivo, `sudo nano /etc/sysctl.conf`, y agrega esta línea al final:
+Para evitar el uso innecesario de la memoria swap y proteger tu tarjeta SD, crea este archivo en la carpeta `/etc/sysctl.d/` con el comando `sudo nano /etc/sysctl.d/swap.conf`, y agrega esta línea:
 
 ```{bash set_swappiness, eval=FALSE}
-    vm.swappiness=10
+vm.swappiness=10
 ```
 
 ## Instalar R
@@ -115,9 +115,9 @@ Primero, debes instalar las dependencias de paquetes R, si estás utilizando un 
 
 ```{bash install_r_packages, eval=FALSE}
 # Define tu repositorio de paquetes R (Debes escoger uno de estos)
-# REPO="'http://cran.rstudio.com/'" # Para sistemas operativos no compatibles con los binarios compilados para RPi OS (basada en Debian 12)
-# REPO="c('https://pkgs.r4pi.org/noble', 'http://cran.rstudio.com/')" # Para Ubuntu 24.04
-REPO="c('https://pkgs.r4pi.org/bookworm', 'http://cran.rstudio.com/')" # Para la versión de RPi OS más reciente (basada en Debian 12)
+# REPO="'http://cran.rstudio.com/'" # Para sistemas operativos no compatibles con los binarios compilados para RPi OS (basada en Debian 13) o Ubuntu
+# REPO="c(CRAN = sprintf('https://packagemanager.posit.co/cran/latest/bin/linux/resolute-%s/%s', R.version['arch'], as.character(getRversion()[, 1:2])))" # For Ubuntu
+REPO="c('https://pkgs.r4pi.org/trixie', 'http://cran.rstudio.com/')" # Para la versión de RPi OS más reciente (basada en Debian 13)
 
 # Asegúrate de que las dependencias del sistema estén instaladas
 sudo apt install libcairo2-dev libxt-dev git cmake pandoc
@@ -145,7 +145,7 @@ Ahora, puedes instalar shiny-server con estos comandos:
 
 ```{bash install_shiny_server, eval=FALSE}
 # Descarga el código fuente de la última versión shiny-server desde GitHub
-git clone --depth 1 --branch v1.5.23.1030 https://github.com/rstudio/shiny-server.git
+git clone --depth 1 --branch v1.5.24.1047 https://github.com/rstudio/shiny-server.git
 
 # Compila el código fuente
 cd shiny-server
@@ -242,15 +242,15 @@ cd
 
 En el pasado, la única forma de instalar RStudio Server en una Pi era compilar desde la fuente y esto requería mucho tiempo (me tomó 3 días la última vez que probé en una Pi 3B+) y era muy propenso a fallar porque RStudio IDE estaba en desarrollo activo.
 
-Afortunadamente, desde entonces, RStudio ha puesto a disposición compilaciones "experimentales" del IDE para arm64 (escribí un [artículo al respecto](/es/2022/08/22/rstudio_ide_arm/)), están compiladas para Ubuntu 22, 24 LTS, RedHat 9 y 10. Los binarios para Ubuntu 22 y 24 también son compatibles con Raspberry Pi OS. Puedes consultar las compilaciones diarias disponibles [aquí](https://dailies.rstudio.com/rstudio/). Elije un enlace de acuerdo con el sistema operativo que estás utilizando, también ten en cuenta que estas compilaciones están destinadas a pruebas, por lo que es probable que tengan errores o sean inestables, si tienes problemas para instalar la última versión disponible, intenta con una versión anterior .
+Afortunadamente, desde entonces, RStudio ha puesto a disposición compilaciones "experimentales" del IDE para arm64 (escribí un [artículo al respecto](/es/2022/08/22/rstudio_ide_arm/)), están compiladas para Ubuntu 22, 24 y 26 LTS, RedHat 8, 9 y 10. Los binarios para Ubuntu son compatibles con Raspberry Pi OS. Puedes consultar las compilaciones diarias disponibles [aquí](https://dailies.rstudio.com/rstudio/). Elije un enlace de acuerdo con el sistema operativo que estás utilizando, también ten en cuenta que estas compilaciones están destinadas a pruebas, por lo que es probable que tengan errores o sean inestables, si tienes problemas para instalar la última versión disponible, intenta con una versión anterior .
 
 Las siguientes instrucciones usan un enlace para Ubuntu 24 (compatible con Raspberry Pi OS), recuerda cambiar el enlace si deseas usar otro sistema operativo o una versión más reciente del IDE:
 
 ```{bash install_rstudio, eval=FALSE}
 sudo apt install gdebi
-wget https://s3.amazonaws.com/rstudio-ide-build/server/jammy/arm64/rstudio-server-2026.01.0-392-arm64.deb
-sudo gdebi rstudio-server-2026.01.0-392-arm64.deb
-sudo rm rstudio-server-2026.01.0-392-arm64.deb
+wget https://dl.dailies.rstudio.com/server/jammy/arm64/rstudio-server-2026.12.0-294-arm64.deb
+sudo gdebi rstudio-server-2026.12.0-294-arm64.deb
+sudo rm rstudio-server-2026.12.0-294-arm64.deb
 ```
 
 > :pencil2: Actualizaré esta sección una vez que el soporte arm64 se convierta en una función estable del RStudio IDE.
@@ -329,8 +329,6 @@ server {
     }
 }
 ```
-
-En Raspberry Pi OS, hay un problema extraño en el que Nginx se inicia antes de que RStudio Server pueda iniciarse y el proxy inverso falla. Una solución para esto es editar este archivo, `sudo nano /etc/systemd/system/multi-user.target.wants/nginx.service`, y reemplazar la parte que dice `After=network.target` con ` After=network-online.target` y recargar el daemon con `sudo systemctl daemon-reload`. Puedes omitir esto si estás usando Ubuntu.
 
 Ahora tienes que reiniciar Nginx para aplicar los cambios:
 
