@@ -149,7 +149,7 @@ code span.wa { color: #7f9f7f; font-weight: bold; } /* Warning */
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">sudo</span> /sbin/mkswap /var/swap.1</span>
 <span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">sudo</span> /sbin/swapon /var/swap.1</span>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">sudo</span> sh <span class="at">-c</span> <span class="st">&#39;echo &quot;/var/swap.1 swap swap defaults 0 0 &quot; &gt;&gt; /etc/fstab&#39;</span></span></code></pre></div>
-<p>For preventing unnecessary use of swap memory and protect your SD card, create this file inside the folder <code>/etc/sysctl.d/</code> with the command <code>sudo nano /etc/sysctl.conf</code>, and add this line:</p>
+<p>For preventing unnecessary use of swap memory and protect your SD card, create this file inside the folder <code>/etc/sysctl.d/</code> with the command <code>sudo nano /etc/sysctl.d/swap.conf</code>, and add this line:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="ex">vm.swappiness=10</span></span></code></pre></div>
 </div>
 <div id="install-r" class="section level2">

@@ -88,7 +88,7 @@ sudo /sbin/swapon /var/swap.1
 sudo sh -c 'echo "/var/swap.1 swap swap defaults 0 0 " >> /etc/fstab'
 ```
 
-For preventing unnecessary use of swap memory and protect your SD card, create this file inside the folder `/etc/sysctl.d/` with the command `sudo nano /etc/sysctl.conf`, and add this line:
+For preventing unnecessary use of swap memory and protect your SD card, create this file inside the folder `/etc/sysctl.d/` with the command `sudo nano /etc/sysctl.d/swap.conf`, and add this line:
 
 ```{bash set_swappiness, eval=FALSE}
 vm.swappiness=10
