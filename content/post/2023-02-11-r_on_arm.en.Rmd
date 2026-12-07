@@ -46,7 +46,7 @@ You can compile R from source by running this script on a system terminal, it wo
 sudo su
     
 # Set the R version to install
-R_VERSION=4.3.1
+R_VERSION=4.6.2
 
 apt install -y g++ gcc gfortran libreadline-dev libx11-dev libxt-dev \
             libpng-dev libjpeg-dev libcairo2-dev xvfb \
@@ -82,7 +82,7 @@ curl -Ls https://github.com/r-lib/rig/releases/download/latest/rig-linux-arm64-l
 Then you can install the latest stable R version with these commands:
 
 ```{bash install_r_rig, eval=FALSE}
-sudo rig add release # Or an specific version like 4.3.1
+sudo rig add release # Or an specific version like 4.6.2
 sudo rig default release
 ```
 
@@ -108,7 +108,7 @@ The main benefit of the R4Pi project is that it also provides R package reposito
 
 ```{r Rprofile, eval=FALSE}
 local({r <- getOption("repos")
-       r["R4Pi"] <- "https://pkgs.r4pi.org/bookworm"
+       r["R4Pi"] <- "https://pkgs.r4pi.org/trixie"
        r["CRAN"] <- "https://cran.rstudio.com/" # Secondary repository for when no binary is available
        options(repos=r)})
 ```

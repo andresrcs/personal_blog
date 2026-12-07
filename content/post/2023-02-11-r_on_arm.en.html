@@ -21,8 +21,9 @@ output:
 ---
 
 <style type="text/css">
+html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -110,7 +111,7 @@ code span.wa { color: #7f9f7f; font-weight: bold; } /* Warning */
 <div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">sudo</span> su</span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>    </span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co"># Set the R version to install</span></span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="va">R_VERSION</span><span class="op">=</span>4.3.1</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="va">R_VERSION</span><span class="op">=</span>4.6.2</span>
 <span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a></span>
 <span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="ex">apt</span> install <span class="at">-y</span> g++ gcc gfortran libreadline-dev libx11-dev libxt-dev <span class="dt">\</span></span>
 <span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>            libpng-dev libjpeg-dev libcairo2-dev xvfb <span class="dt">\</span></span>
@@ -138,7 +139,7 @@ code span.wa { color: #7f9f7f; font-weight: bold; } /* Warning */
 <div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-Ls</span> https://github.com/r-lib/rig/releases/download/latest/rig-linux-arm64-latest.tar.gz <span class="kw">|</span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="fu">sudo</span> tar xz <span class="at">-C</span> /usr/local</span></code></pre></div>
 <p>Then you can install the latest stable R version with these commands:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">sudo</span> rig add release <span class="co"># Or an specific version like 4.3.1</span></span>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">sudo</span> rig add release <span class="co"># Or an specific version like 4.6.2</span></span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">sudo</span> rig default release</span></code></pre></div>
 <p>Optionally, you can manually download and install R from <a href="https://github.com/r-hub/R/releases">R-hub</a> as explained on the <a href="https://github.com/rstudio/r-builds"><code>rstudio/r-builds</code></a> GitHub repository, but this is a more involved procedure only worthy if you are going to integrate this into your own infrastructure management workflow and you want to avoid the overhead of installing <code>rig</code>.</p>
 </div>
@@ -155,7 +156,7 @@ code span.wa { color: #7f9f7f; font-weight: bold; } /* Warning */
 <span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="fu">rm</span> r4pi-repo-conf_0.0.1-1_all.deb</span></code></pre></div>
 <p>The main benefit of the R4Pi project is that it also provides R package repositories with precompiled binaries for a big selection of R packages which greatly reduces the time and effort required to install R packages on the Raspberry Pi, and by the way, you can also use the R4Pi package repository with all the previous installation options just by setting the “repos” option in a <code>.Rprofile</code> file.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">local</span>({r <span class="ot">&lt;-</span> <span class="fu">getOption</span>(<span class="st">&quot;repos&quot;</span>)</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>       r[<span class="st">&quot;R4Pi&quot;</span>] <span class="ot">&lt;-</span> <span class="st">&quot;https://pkgs.r4pi.org/bookworm&quot;</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>       r[<span class="st">&quot;R4Pi&quot;</span>] <span class="ot">&lt;-</span> <span class="st">&quot;https://pkgs.r4pi.org/trixie&quot;</span></span>
 <span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>       r[<span class="st">&quot;CRAN&quot;</span>] <span class="ot">&lt;-</span> <span class="st">&quot;https://cran.rstudio.com/&quot;</span> <span class="co"># Secondary repository for when no binary is available</span></span>
 <span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>       <span class="fu">options</span>(<span class="at">repos=</span>r)})</span></code></pre></div>
 </div>
